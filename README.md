@@ -96,7 +96,7 @@ An aggregated `validation_rounds.csv` and `validation_aggregate.json` are writte
 
 ## Sample-data notes
 
-The bundled sample dataset contains **59 CPT / SCPT locations** over a roughly **1.28 km x 0.45 km** area and supports layer-wise modelling using the interfaces stored in `meta_Projekt_17.csv`. Each per-CPT CSV contains `z`, `ln(qc)`, `qc`, and additional derived columns; the TXT files provide a lightweight human-readable mirror of the same profiles.
+The bundled sample dataset contains **59 CPT / SCPT locations** over a roughly **1.28 km x 0.45 km** area and supports layer-wise modelling using the interfaces stored in `meta_Projekt.csv`. Each per-CPT CSV contains `z`, `ln(qc)`, `qc`, and additional derived columns; the TXT files provide a lightweight human-readable mirror of the same profiles.
 
 ## Validation summary bundled with the repository
 
