@@ -2,22 +2,32 @@
 # -*- coding: utf-8 -*-
 
 """
-Anonymize CPT public-release data by:
+Documentation template of the anonymization workflow used to prepare the public
+data release.
+
+This script documents the release logic applied to CPT data:
 1) applying a global coordinate shift, and
 2) adding a very small stochastic perturbation to ln(qc).
 
-Designed for the Sample_data folder layout:
+Expected folder layout:
     meta_Projekt.csv
     csv/
     txt/
 
-Usage (from VS Code terminal in the data folder):
-    python anonymize_public_release.py
+Public repository note:
+The exact private-to-public transformation parameters are intentionally not
+distributed in this repository. Accordingly, this file is provided as a
+structural reference to the anonymization workflow rather than as a fully
+executable reproduction tool for the original private dataset transformation.
 
-The script creates a new sibling folder instead of overwriting the originals.
-Only the data files are modified by default. The trained_model folder is skipped,
-because it contains model outputs/metadata that may not stay self-consistent after
-anonymization and may still contain original coordinate information.
+The released files in Sample_data/ already represent the finalized public
+version used for sharing and reproducibility.
+
+If completed with internal parameters, the workflow creates a new sibling folder
+instead of overwriting the originals. Only the data files are modified by
+default. The trained_model folder is skipped because it may contain outputs or
+metadata that would not remain self-consistent after anonymization and may still
+retain original coordinate information.
 """
 
 from __future__ import annotations
