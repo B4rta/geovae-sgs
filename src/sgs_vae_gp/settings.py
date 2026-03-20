@@ -6,7 +6,7 @@ Change these values or override them from the CLI when running your own data.
 
 # --------------------------- DATA / OUTPUT ---------------------------
 DATA_ROOT      = "./Sample_data/csv"
-META_CSV_NAME  = "meta_Projekt_17.csv"
+META_CSV_NAME  = "meta_Projekt.csv"
 OUTPUT_DIR     = "./outputs"
 
 # --------------------------- GRID / MASK -----------------------------
