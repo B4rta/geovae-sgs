@@ -43,11 +43,11 @@ geovae-sgs/
 
 ## Data and privacy
 
-The public sample data included here are distributed in the same spirit as described in the manuscript data-availability statement: a **global coordinate shift** and a **very small stochastic perturbation** are applied to protect site confidentiality while preserving the relative structure required to reproduce the workflow. The helper script in [`scripts/prepare_public_release.py`](scripts/prepare_public_release.py) can be used to anonymize additional exports in the same way.
+The public sample data included here are distributed in the same spirit as described in the manuscript data-availability statement: a **global coordinate shift** and a **very small stochastic perturbation** are applied to protect site confidentiality while preserving the relative structure required to reproduce the workflow. The helper script in [`scripts/prepare_public_release.py`](scripts/prepare_public_release.py) documentation template of the anonymization workflow used to prepare the public release; the exact private-to-public transformation parameters are intentionally not distributed
 
 ### Public release note
 
-To protect the original site coordinates, the exact spatial offset parameters used during anonymization are not distributed in this repository. Accordingly, `scripts/prepare_public_release.py` is included only as a structural reference for the release workflow and not as a fully executable script for reproducing the exact transformation applied to the private source data. The released sample data in `Sample_data/` already represent the final public version used for sharing and reproducibility.
+To protect the original site coordinates, the exact spatial offset parameters used during anonymization are not distributed in this repository. Accordingly, `scripts/prepare_public_release.py` is included only as a documentation template of the release workflow and not as a fully executable script for reproducing the exact transformation applied to the private source data. The released sample data in `Sample_data/` already represent the final public version used for sharing and reproducibility.
 
 
 ## Installation
