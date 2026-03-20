@@ -27,7 +27,7 @@ geovae-sgs/
 ├─ Sample_data/                 # bundled sample dataset used for the public release
 │  ├─ csv/                      # per-CPT CSV profiles + duplicate meta CSV
 │  ├─ txt/                      # human-readable TXT versions of the same CPT logs
-│  └─ meta_Projekt_17.csv       # metadata and layer interfaces
+│  └─ meta_Projekt.csv       # metadata and layer interfaces
 ├─ docs/figures/                # manuscript figures used in this README
 ├─ scripts/
 │  └─ prepare_public_release.py # coordinate shift + tiny perturbation helper
