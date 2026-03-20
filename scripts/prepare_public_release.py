@@ -43,6 +43,8 @@ from typing import Dict, Iterable, List, Tuple
 # =========================
 # USER SETTINGS
 # =========================
+# Intentionally omitted from the public repository.
+# These values must be supplied internally for private-to-public export generation.
 SHIFT_X = None          # global X shift
 SHIFT_Y = None          # global Y shift
 SHIFT_Z = 0.0           # set e.g. 50.0 if you also want to shift elevation values
