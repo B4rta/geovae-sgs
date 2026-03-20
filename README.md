@@ -43,7 +43,7 @@ geovae-sgs/
 
 ## Data and privacy
 
-The public sample data included here are distributed in the same spirit as described in the manuscript data-availability statement: a **global coordinate shift** and a **very small stochastic perturbation** are applied to protect site confidentiality while preserving the relative structure required to reproduce the workflow. The helper script in [`scripts/prepare_public_release.py`](scripts/prepare_public_release.py) documentation template of the anonymization workflow used to prepare the public release; the exact private-to-public transformation parameters are intentionally not distributed
+The public sample data included here are distributed in the same spirit as described in the manuscript data-availability statement: a **global coordinate shift** and a **very small stochastic perturbation** are applied to protect site confidentiality while preserving the relative structure required to reproduce the workflow. The helper script in [`scripts/prepare_public_release.py`](scripts/prepare_public_release.py) is a documentation template of the anonymization workflow used to prepare the public release; the exact private-to-public transformation parameters are intentionally not distributed.
 
 ### Public release note
 
