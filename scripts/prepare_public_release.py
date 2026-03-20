@@ -110,12 +110,12 @@ def deterministic_gaussian(key: str, std: float) -> float:
 
 
 def locate_dataset_root(start_dir: Path) -> Path:
-    if (start_dir / "meta_Projekt_17.csv").exists() and (start_dir / "csv").is_dir() and (start_dir / "txt").is_dir():
+    if (start_dir / "meta_Projekt.csv").exists() and (start_dir / "csv").is_dir() and (start_dir / "txt").is_dir():
         return start_dir
 
     candidates = []
     for p in [start_dir] + [x for x in start_dir.iterdir() if x.is_dir()]:
-        if (p / "meta_Projekt_17.csv").exists() and (p / "csv").is_dir() and (p / "txt").is_dir():
+        if (p / "meta_Projekt.csv").exists() and (p / "csv").is_dir() and (p / "txt").is_dir():
             candidates.append(p)
 
     if len(candidates) == 1:
