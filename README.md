@@ -29,7 +29,6 @@ geovae-sgs/
 │  ├─ txt/                      # human-readable TXT versions of the same CPT logs
 │  └─ meta_Projekt_17.csv       # metadata and layer interfaces
 ├─ docs/figures/                # manuscript figures used in this README
-├─ paper/                       # current manuscript snapshot (.docx)
 ├─ scripts/
 │  └─ prepare_public_release.py # coordinate shift + tiny perturbation helper
 ├─ src/sgs_vae_gp/
