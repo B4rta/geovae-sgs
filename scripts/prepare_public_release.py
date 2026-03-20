@@ -6,8 +6,8 @@ Anonymize CPT public-release data by:
 1) applying a global coordinate shift, and
 2) adding a very small stochastic perturbation to ln(qc).
 
-Designed for the Projekt_17_csv_txt_data folder layout:
-    meta_Projekt_17.csv
+Designed for the Sample_data folder layout:
+    meta_Projekt.csv
     csv/
     txt/
 
@@ -123,7 +123,7 @@ def locate_dataset_root(start_dir: Path) -> Path:
 
     raise FileNotFoundError(
         "Nem találom a dataset gyökerét. A scriptet tedd abba a mappába, ahol a "
-        "meta_Projekt_17.csv, a csv/ és a txt/ mappa is megtalálható."
+        "meta_Projekt.csv, a csv/ és a txt/ mappa is megtalálható."
     )
 
 
@@ -342,18 +342,18 @@ def main() -> None:
 
     # Meta in root
     counts["meta_rows"] += update_meta_csv(
-        dataset_root / "meta_Projekt_17.csv",
-        output_root / "meta_Projekt_17.csv",
+        dataset_root / "meta_Projekt.csv",
+        output_root / "meta_Projekt.csv",
     )
 
     # Duplicate meta in csv/
-    src_csv_meta = dataset_root / "csv" / "meta_Projekt_17.csv"
+    src_csv_meta = dataset_root / "csv" / "meta_Projekt.csv"
     if src_csv_meta.exists():
-        update_meta_csv(src_csv_meta, output_root / "csv" / "meta_Projekt_17.csv")
+        update_meta_csv(src_csv_meta, output_root / "csv" / "meta_Projekt.csv")
 
     # CSV profiles (skip trained_model and meta duplicate)
     for src_csv in sorted((dataset_root / "csv").glob("*.csv")):
-        if src_csv.name == "meta_Projekt_17.csv":
+        if src_csv.name == "meta_Projekt.csv":
             continue
         rows, profiles = process_profile_csv(src_csv, output_root / "csv" / src_csv.name)
         counts["csv_rows"] += rows
