@@ -33,8 +33,8 @@ from typing import Dict, Iterable, List, Tuple
 # =========================
 # USER SETTINGS
 # =========================
-SHIFT_X = 10000.0       # global X shift
-SHIFT_Y = -7000.0       # global Y shift
+SHIFT_X =       # global X shift
+SHIFT_Y =        # global Y shift
 SHIFT_Z = 0.0           # set e.g. 50.0 if you also want to shift elevation values
 
 # Very small perturbation in ln(qc) space.
