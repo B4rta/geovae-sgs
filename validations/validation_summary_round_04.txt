@@ -1,0 +1,12 @@
+Validation round 04
+Holdout CPTs: 27_CPT, 2_SCPT
+N: 400
+MAE: 0.608601
+RMSE: 0.785231
+Bias: 0.095499
+Share_|err|<=0.05: 0.062500
+Share_|err|<=0.1: 0.130000
+Share_|err|<=0.2: 0.220000
+Share_|err|<=0.3: 0.317500
+Coverage_±1.0σ: 0.725000
+Coverage_±2.0σ: 0.935000

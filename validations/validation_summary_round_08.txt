@@ -1,0 +1,12 @@
+Validation round 08
+Holdout CPTs: 15_CPT, 33_CPT
+N: 400
+MAE: 0.664802
+RMSE: 0.810228
+Bias: 0.062433
+Share_|err|<=0.05: 0.042500
+Share_|err|<=0.1: 0.077500
+Share_|err|<=0.2: 0.135000
+Share_|err|<=0.3: 0.217500
+Coverage_±1.0σ: 0.615000
+Coverage_±2.0σ: 0.925000

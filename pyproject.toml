@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geovae-sgs"
+version = "0.1.0"
+description = "GeoVAE-SGS: profile-VAE plus latent Gaussian-process simulation for CPT-based geostatistical modelling"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Márk Barta" }]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.0",
+    "scipy>=1.11",
+    "scikit-learn>=1.3",
+    "torch>=2.1"
+]
+keywords = ["geostatistics", "CPT", "VAE", "Gaussian process", "simulation", "geotechnical"]
+
+[project.scripts]
+geovae-sgs = "sgs_vae_gp.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
