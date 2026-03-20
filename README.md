@@ -131,20 +131,3 @@ Optional runtime overrides:
 ```bash
 python run.py --mode simulate --epochs 100 --max-realizations 30 --seed 123
 ```
-
-## Manuscript asset
-
-The final manuscript snapshot used while curating this repository is included at:
-
-- [`paper/GeoVAE_SGS_JGGE_revised.docx`](paper/GeoVAE_SGS_JGGE_revised.docx)
-
-## What was fixed while preparing the public repo
-
-The original ZIP snapshot required a few repository-level fixes before it was fit for public release:
-
-1. the previous `run.py` referenced a non-existent `main()` entry point;
-2. relative paths were resolved from the module directory instead of the repository root;
-3. the public sample data lived under `Sample_data/`, while the default settings pointed elsewhere;
-4. `.gitignore` was too broad and would have hidden tracked CSV / JSON artefacts needed for reproducibility.
-
-These fixes do **not** change the scientific claims of the paper; they make the public repository runnable and auditable.
