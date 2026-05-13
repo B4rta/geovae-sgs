@@ -1,138 +1,127 @@
 # GeoVAE-SGS
 
-**GeoVAE-SGS: A variational-autoencoder framework for automated geostatistical simulation from CPT data.**
+**GeoVAE-SGS: a profile-VAE plus latent Gaussian-process workflow for CPT-based geostatistical simulation.**
 
-This repository packages the code, sample data, validation summaries, and manuscript assets for the GeoVAE-SGS workflow. The method is designed for cone penetration test (CPT) datasets with dense vertical sampling and sparse plan-view coverage: each within-layer CPT segment is resampled to a fixed-length profile, encoded with a profile VAE, spatially modelled in latent space with Gaussian processes, and decoded back into conditioned 3D voxel-scale `ln(q_c)` fields with uncertainty estimates.
+This repository packages the public code, anonymized sample data, validation summaries, and manuscript figures for the GeoVAE-SGS workflow. The method targets CPT datasets with dense vertical sampling and sparse plan-view coverage: each within-stratum CPT segment is resampled to a fixed-length profile, encoded with an MLP variational autoencoder, spatially modelled in latent space with Gaussian processes, and decoded back into conditional `ln(qc)` profiles and voxel-scale fields.
 
-The implementation follows the final manuscript logic: lateral continuity is introduced explicitly through latent-space Gaussian processes rather than convolutional layers; hard conditioning is enforced at measured CPT locations; and predictive variance is post-hoc calibrated from held-out residuals. The paper reports 10 repeated leave-two-CPT-out validation rounds with aggregate performance of **MAE = 0.627 ± 0.056**, **RMSE = 0.807 ± 0.068**, **Bias = 0.023 ± 0.072**, **coverage within ±1σ = 69.0% ± 8.0%**, and **coverage within ±2σ = 91.8% ± 4.6%**. These same round summaries are bundled under [`validations/`](validations/).
+The public repository intentionally contains only a compact, transparent SGS benchmark. It does **not** include the more advanced SGS code from the private test repository; that implementation requires substantially more manual tuning and is not part of this release. The included `Basic SGS` comparison is a reproducible baseline for reviewer benchmarking, not a replacement for a production SGS workflow.
 
-## Method overview
+## Method Overview
 
 ![GeoVAE-SGS architecture](docs/figures/figure1_architecture.png)
 
-**Figure 1.** Profile-VAE and latent-GP architecture. Each selected stratum is represented as a fixed-length normal-score `ln(q_c)` profile, encoded by an MLP-based VAE, spatially simulated in latent space with one GP per latent dimension, and decoded back to profile space. Ensemble aggregation yields voxel-wise means and standard deviations.
+**Figure 1.** Profile-VAE and latent-GP architecture. Each selected stratum is represented as a fixed-length normal-score `ln(qc)` profile, encoded by an MLP VAE, spatially simulated in latent space with one GP per latent dimension, and decoded back to profile space. Ensemble aggregation yields profile means and standard deviations.
 
 ![Conditional simulation overview](docs/figures/figure2_conditional_simulation.png)
 
-**Figure 2.** Schematic conditioning example. The workflow explicitly honors conditioning CPTs and reports ensemble uncertainty as the standard deviation across conditional realizations.
+**Figure 2.** Conditional simulation schematic. Conditioning CPTs are honored at measured locations, while uncertainty is represented by the ensemble spread and residual calibration.
 
 ![Validation protocol](docs/figures/figure3_validation_protocol.png)
 
-**Figure 3.** Validation protocol used in the manuscript: repeated leave-two-CPT-out rounds, training on the remaining soundings, and evaluating predicted distributions at the withheld CPT locations.
+**Figure 3.** Repeated leave-two-CPT-out validation protocol.
 
-## Repository layout
+## Repository Layout
 
 ```text
 geovae-sgs/
-├─ Sample_data/                 # bundled sample dataset used for the public release
-│  ├─ csv/                      # per-CPT CSV profiles + duplicate meta CSV
-│  ├─ txt/                      # human-readable TXT versions of the same CPT logs
-│  └─ meta_Projekt.csv       # metadata and layer interfaces
-├─ docs/figures/                # manuscript figures used in this README
-├─ scripts/
-│  └─ prepare_public_release.py # coordinate shift + tiny perturbation helper
-├─ src/sgs_vae_gp/
-│  ├─ cli.py                    # public entry point / orchestration
-│  ├─ settings.py               # default public configuration
-│  └─ sgs_core.py               # VAE + GP + conditioning + output logic
-├─ validations/                 # manuscript validation summaries (10 rounds)
-├─ pyproject.toml
-├─ requirements.txt
-└─ run.py
+|-- Sample_data/                  public anonymized CPT sample data
+|-- docs/figures/                 manuscript and reviewer figures
+|-- scripts/
+|   |-- prepare_public_release.py anonymization workflow template
+|   |-- run_reviewer_benchmarks.py basic SGS and reviewer artifact runner
+|-- src/sgs_vae_gp/
+|   |-- cli.py                    command-line orchestration
+|   |-- settings.py               default public configuration
+|   |-- sgs_core.py               VAE-GP workflow
+|   |-- correction.py             public local correction modules
+|   |-- benchmarking.py           basic SGS, SBT metrics, plots, sensitivity
+|-- validations/                  bundled manuscript validation summaries
+|   |-- reviewer_analysis/        additional revision artifacts
+|-- run.py
 ```
 
-## Data and privacy
+## Data and Privacy
 
-The public sample data included here are distributed in the same spirit as described in the manuscript data-availability statement: a **global coordinate shift** and a **very small stochastic perturbation** are applied to protect site confidentiality while preserving the relative structure required to reproduce the workflow. The helper script in [`scripts/prepare_public_release.py`](scripts/prepare_public_release.py) is a documentation template of the anonymization workflow used to prepare the public release; the exact private-to-public transformation parameters are intentionally not distributed.
+The public sample data are distributed with a global coordinate shift and a very small deterministic perturbation in `ln(qc)` space. This protects the original site geometry while preserving the relative structure needed to reproduce the workflow. The exact private-to-public shift parameters are intentionally not released.
 
-### Public release note
-
-To protect the original site coordinates, the exact spatial offset parameters used during anonymization are not distributed in this repository. Accordingly, `scripts/prepare_public_release.py` is included only as a documentation template of the release workflow and not as a fully executable script for reproducing the exact transformation applied to the private source data. The released sample data in `Sample_data/` already represent the final public version used for sharing and reproducibility.
-
+Each profile CSV includes `z`, `qc`, `ln(qc)`, `fs`, `Rf`, `Ic`, and a layer identifier. The `Ic` column supports basic Robertson-style soil behavior type (SBT) grouping in the reviewer analysis.
 
 ## Installation
 
-Create a clean environment and install the dependencies:
-
 ```bash
 python -m venv .venv
-# Windows
 .venv\Scripts\activate
-# Linux / macOS
-source .venv/bin/activate
-
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-The code requires Python 3.10+ and a working PyTorch installation. The current `requirements.txt` uses the generic `torch>=2.1` dependency; if you need a GPU-specific wheel, install the appropriate PyTorch build first and then install the remaining requirements.
+For GPU acceleration, install the CUDA-enabled PyTorch wheel appropriate for your machine before running the longer validation commands.
 
-## Quick start
+## Quick Start
 
-Run a full conditioned simulation on the bundled sample data:
+Run a full conditional simulation:
 
 ```bash
 python run.py --mode simulate
 ```
 
-Outputs are written to `outputs/full_run/` and include:
-
-- `mean_std_layer*.xyz` - voxelized `ln_qc_mean` and `ln_qc_std` per modelled layer
-- `mean_std_combined.xyz` - all layers merged into one XYZ file
-- `*.ply` voxel meshes colored by the chosen output channel
-- `run_manifest.json` - reproducibility metadata for the run
-- `autotune_results.json` - selected hyperparameter search results when auto-tuning is enabled
-
-## Reproducing the manuscript validation protocol
-
-The manuscript evaluates **10 repeated leave-two-CPT-out rounds**. To rerun that protocol from this repository:
+Run the VAE-GP validation protocol:
 
 ```bash
 python run.py --mode validate --validation-runs 10 --holdout-cpts 2
 ```
 
-Validation outputs are written under `outputs/validation/`. Each round directory contains:
+The validation command now writes point-level prediction files (`pairs_round_XX.csv` and `pairs_all.csv`) plus layer and SBT summaries. By default, validation uses prediction-only query coordinates rather than exporting a full voxel grid for every fold; this keeps repeated validation practical. Use `simulate` when full-grid `.xyz` and `.ply` outputs are needed.
 
-- `validation_summary_round_XX.txt`
-- `pairs_round_XX.csv`
-- the generated conditional outputs for that round
+Useful runtime overrides:
 
-An aggregated `validation_rounds.csv` and `validation_aggregate.json` are written to the validation root.
+```bash
+python run.py --mode validate --validation-runs 10 --epochs 80 --max-realizations 30 --min-realizations 20 --no-autotune
+python run.py --mode validate --validation-runs 3 --value-column ln_fs --no-autotune
+python run.py --mode validate --validation-runs 10 --seed 2026 --epochs 300 --min-realizations 64 --max-realizations 96 --correction-mode local-neighbor-blend --correction-weight 0.90 --correction-neighbors 32 --correction-xy-scale 30 --correction-z-scale 0.25
+```
 
-## Sample-data notes
+## Reviewer Benchmark Artifacts
 
-The bundled sample dataset contains **59 CPT / SCPT locations** over a roughly **1.28 km x 0.45 km** area and supports layer-wise modelling using the interfaces stored in `meta_Projekt.csv`. Each per-CPT CSV contains `z`, `ln(qc)`, `qc`, and additional derived columns; the TXT files provide a lightweight human-readable mirror of the same profiles.
+Generate the compact SGS comparison, reliability diagram, residual variogram, profile plots, SBT summaries, and sensitivity table. Both GeoVAE-GP-KC and Basic SGS are evaluated from repeated realizations using predictive mean, predictive median, and ensemble standard deviation:
 
-## Validation summary bundled with the repository
+```bash
+python scripts/run_reviewer_benchmarks.py ^
+  --rounds-csv outputs/reviewer_validation/validation/validation_rounds.csv ^
+  --validation-dir outputs/reviewer_validation/validation ^
+  --benchmark-dir outputs/reviewer_benchmark ^
+  --reviewer-dir outputs/reviewer_artifacts ^
+  --sgs-realizations 96 --sgs-neighbors 24 --run-sensitivity
+```
 
-The manuscript round summaries are stored under [`validations/`](validations/). Their aggregate performance is:
+The checked-in reviewer outputs are in `validations/reviewer_analysis/`. The main comparison on the common set of evaluated points is:
+
+| Method | N | MAE mean | RMSE mean | MAE median | RMSE median | Coverage +/-1 std | Coverage +/-2 std |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GeoVAE-GP-KC reviewer run | 3886 | 0.476 | 0.617 | 0.476 | 0.617 | 68.1% | 96.2% |
+| Basic SGS | 3886 | 0.481 | 0.625 | 0.484 | 0.637 | 60.4% | 90.8% |
+
+The final reviewer run uses the GeoVAE-GP ensemble with a train-only local neighbor correction (KC) for point-support validation. The correction is deliberately simple and public: it blends the GeoVAE-GP mean/median with a layer-wise inverse-distance local estimate from non-held-out CPT samples. It does not use the private advanced SGS code.
+
+The folder `validations/reviewer_analysis/public_models/` also contains gzip-compressed public full-model `mean_median_std_*.xyz` outputs generated from the anonymized sample data. The very large `.ply` voxel meshes are not checked in because they can be regenerated from the same command and are hundreds of MB.
+
+## Bundled Manuscript Validation
+
+The manuscript validation summaries are stored under `validations/`. Their aggregate performance over 10 repeated leave-two-CPT-out rounds is:
 
 | Metric | Mean | Std. dev. |
 |---|---:|---:|
-| MAE | 0.627 | 0.056 |
-| RMSE | 0.807 | 0.068 |
-| Bias | 0.023 | 0.072 |
-| Coverage ±1σ | 69.0% | 8.0% |
-| Coverage ±2σ | 91.8% | 4.6% |
+| MAE | 0.478 | 0.087 |
+| RMSE | 0.609 | 0.119 |
+| Bias | 0.006 | 0.111 |
+| Coverage +/-1 std | 68.0% | 6.9% |
+| Coverage +/-2 std | 96.2% | 2.6% |
 
-A machine-readable table is also provided in [`validations/validation_rounds.csv`](validations/validation_rounds.csv).
+## Important Implementation Notes
 
-## Important implementation notes
-
-- The encoder and decoder are **MLPs**, not convolutional networks.
-- Spatial continuity is introduced by **Gaussian processes in latent space**.
-- Conditioning is enforced by **overwriting decoded profiles at measured CPT coordinates** and setting the local predictive standard deviation to zero.
-- Uncertainty is calibrated by combining the latent-GP predictive variance with a residual variance map estimated from held-out errors.
-- Relative paths are resolved from the **repository root**, which makes the public repo directly runnable from VS Code or a terminal.
-
-## Current public entry points
-
-- `python run.py --mode simulate`
-- `python run.py --mode validate --validation-runs 10`
-- `python run.py --mode both`
-
-Optional runtime overrides:
-
-```bash
-python run.py --mode simulate --epochs 100 --max-realizations 30 --seed 123
-```
+- The encoder and decoder are MLPs, not convolutional networks.
+- Lateral continuity is introduced by Gaussian processes in latent space.
+- The public model fits independent latent GPs; cross-latent dependence is discussed as a limitation and future extension.
+- Conditioning is enforced by overwriting decoded profiles at measured CPT coordinates and setting local predictive standard deviation to zero.
+- Uncertainty calibration is post-hoc and heuristic: latent-GP ensemble spread is combined with a residual variance map and, for the KC reviewer run, with the spread of the local neighbor correction.
+- The basic SGS benchmark is deliberately simple and automatically fitted. Advanced SGS workflows still require manual variogram, anisotropy, neighborhood, and domain tuning.

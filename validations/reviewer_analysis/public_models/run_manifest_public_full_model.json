@@ -1,0 +1,247 @@
+{
+  "timestamp": "2026-05-13T14:38:31.277415Z",
+  "device": "cuda",
+  "config": {
+    "LAYER_PROFILE_POINTS": 128,
+    "LATENT_DIM": 8,
+    "VAE_HIDDEN": 256,
+    "EPOCHS": 80,
+    "BATCH_SIZE": 16,
+    "LEARNING_RATE": 0.001,
+    "KL_WEIGHT": 0.1,
+    "KL_ANNEAL_START": 0.02,
+    "KL_ANNEAL_EPOCHS": 80,
+    "DROPOUT_P": 0.1,
+    "WEIGHT_DECAY": 0.0001,
+    "CLIP_GRAD_NORM": 1.0,
+    "USE_AMP": true,
+    "LR_SCHEDULER": "cosine",
+    "SPATIAL_KERNELS": [
+      "matern05"
+    ],
+    "SPATIAL_CV_FOLDS": 2,
+    "SPATIAL_MAX_RESTARTS": 0,
+    "SPATIAL_SHARE_HYPERS_ACROSS_DIMS": false,
+    "NS_WINSOR_QUANTILES": [
+      0.02,
+      0.98
+    ],
+    "RESID_SMOOTH_WINDOW": 9,
+    "RESID_WINSOR_QUANTILES": [
+      0.05,
+      0.95
+    ],
+    "CALIBRATE_STD_ALPHA": true,
+    "ADD_RESIDUAL_VAR_MAP": true,
+    "RESIDUAL_VAR_AGG": "mean",
+    "VOXEL_DX": 10.0,
+    "VOXEL_DY": 10.0,
+    "VOXEL_DZ": 0.1,
+    "HULL_MODE": "hull",
+    "HULL_INNER_MARGIN": 10.0,
+    "SEED": 42
+  },
+  "data_summary": {
+    "num_cpts_meta": 59,
+    "layers": {
+      "1": 59,
+      "2": 59,
+      "3": 59,
+      "4": 58,
+      "5": 58
+    },
+    "query_points": 3725
+  },
+  "gp_selection": {
+    "1": {
+      "kernel_name": "matern05",
+      "angle_deg": 114.4,
+      "cv_folds": 2,
+      "n_restarts": 0,
+      "shared_hypers": false,
+      "final_kernel_repr": "1**2 * Matern(length_scale=[8.77, 13.7], nu=0.5) + WhiteKernel(noise_level=0.0001)",
+      "final_kernel_params": {
+        "op": "composite",
+        "left": {
+          "op": "composite",
+          "left": {
+            "type": "Constant",
+            "value": 0.9996296643631105
+          },
+          "right": {
+            "type": "RBF",
+            "length_scale": [
+              8.77072742842602,
+              13.709806747889566
+            ]
+          }
+        },
+        "right": {
+          "type": "White",
+          "noise_level": 0.00010000747139376608
+        }
+      }
+    },
+    "2": {
+      "kernel_name": "matern05",
+      "angle_deg": 84.4,
+      "cv_folds": 2,
+      "n_restarts": 0,
+      "shared_hypers": false,
+      "final_kernel_repr": "1**2 * Matern(length_scale=[6.92, 6.34], nu=0.5) + WhiteKernel(noise_level=0.0001)",
+      "final_kernel_params": {
+        "op": "composite",
+        "left": {
+          "op": "composite",
+          "left": {
+            "type": "Constant",
+            "value": 0.9999055662342364
+          },
+          "right": {
+            "type": "RBF",
+            "length_scale": [
+              6.9226407765974365,
+              6.335766376319744
+            ]
+          }
+        },
+        "right": {
+          "type": "White",
+          "noise_level": 0.00010001029640811249
+        }
+      }
+    },
+    "3": {
+      "kernel_name": "matern05",
+      "angle_deg": 144.4,
+      "cv_folds": 2,
+      "n_restarts": 0,
+      "shared_hypers": false,
+      "final_kernel_repr": "0.999**2 * Matern(length_scale=[86.5, 10.7], nu=0.5) + WhiteKernel(noise_level=0.0001)",
+      "final_kernel_params": {
+        "op": "composite",
+        "left": {
+          "op": "composite",
+          "left": {
+            "type": "Constant",
+            "value": 0.9976647145979072
+          },
+          "right": {
+            "type": "RBF",
+            "length_scale": [
+              86.5379989426515,
+              10.714471326694103
+            ]
+          }
+        },
+        "right": {
+          "type": "White",
+          "noise_level": 9.999538351877294e-05
+        }
+      }
+    },
+    "4": {
+      "kernel_name": "matern05",
+      "angle_deg": 54.4,
+      "cv_folds": 2,
+      "n_restarts": 0,
+      "shared_hypers": false,
+      "final_kernel_repr": "1.02**2 * Matern(length_scale=[33.2, 232], nu=0.5) + WhiteKernel(noise_level=0.0001)",
+      "final_kernel_params": {
+        "op": "composite",
+        "left": {
+          "op": "composite",
+          "left": {
+            "type": "Constant",
+            "value": 1.0381027060020098
+          },
+          "right": {
+            "type": "RBF",
+            "length_scale": [
+              33.196312221159936,
+              232.44570851140634
+            ]
+          }
+        },
+        "right": {
+          "type": "White",
+          "noise_level": 9.997819399178291e-05
+        }
+      }
+    },
+    "5": {
+      "kernel_name": "matern05",
+      "angle_deg": 24.4,
+      "cv_folds": 2,
+      "n_restarts": 0,
+      "shared_hypers": false,
+      "final_kernel_repr": "0.992**2 * Matern(length_scale=[12.2, 1e+04], nu=0.5) + WhiteKernel(noise_level=9.98e-05)",
+      "final_kernel_params": {
+        "op": "composite",
+        "left": {
+          "op": "composite",
+          "left": {
+            "type": "Constant",
+            "value": 0.983862256023377
+          },
+          "right": {
+            "type": "RBF",
+            "length_scale": [
+              12.186414699194307,
+              10000.00000000001
+            ]
+          }
+        },
+        "right": {
+          "type": "White",
+          "noise_level": 9.976029480777045e-05
+        }
+      }
+    }
+  },
+  "calibration": {
+    "1": {
+      "alpha": 3.0,
+      "s2_min": 0.008550009690225124,
+      "s2_median": 0.024462439119815826,
+      "s2_max": 0.05566082522273064
+    },
+    "2": {
+      "alpha": 3.0,
+      "s2_min": 0.003270076122134924,
+      "s2_median": 0.021266378462314606,
+      "s2_max": 0.05931239575147629
+    },
+    "3": {
+      "alpha": 3.0,
+      "s2_min": 0.0011354273883625865,
+      "s2_median": 0.028925081714987755,
+      "s2_max": 0.07376647740602493
+    },
+    "4": {
+      "alpha": 3.0,
+      "s2_min": 0.003909125458449125,
+      "s2_median": 0.008549935184419155,
+      "s2_max": 0.019276510924100876
+    },
+    "5": {
+      "alpha": 3.0,
+      "s2_min": 0.0070488895289599895,
+      "s2_median": 0.024921754375100136,
+      "s2_max": 0.06403655558824539
+    }
+  },
+  "ensemble": {
+    "realizations_done": 21,
+    "stop_mode": "avg+p95",
+    "rel_tol": 0.01,
+    "rel_tol_strict": 0.005,
+    "min_realizations": 20,
+    "max_realizations": 30
+  },
+  "outputs": {
+    "combined_xyz": "C:\\Users\\barta\\Desktop\\rework\\geovae-sgs-main\\outputs\\public_full_model_median\\full_run\\mean_std_combined.xyz",
+    "combined_summary_xyz": "C:\\Users\\barta\\Desktop\\rework\\geovae-sgs-main\\outputs\\public_full_model_median\\full_run\\mean_median_std_combined.xyz",
+    "dir": "C:\\Users\\barta\\Desktop\\rework\\geovae-sgs-main\\outputs\\public_full_model_median\\full_run"
+  }
+}

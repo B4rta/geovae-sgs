@@ -1,0 +1,48 @@
+{
+  "description": "Compressed public GeoVAE-GP full-model outputs with mean, median, and standard deviation generated from the anonymized/perturbed Sample_data release.",
+  "generation_command": "python run.py --mode simulate --epochs 80 --max-realizations 30 --min-realizations 20 --gp-restarts 0 --spatial-max-restarts 0 --spatial-cv-folds 2 --spatial-kernels matern05 --no-autotune --output-dir outputs/public_full_model_median",
+  "privacy_note": "Inputs are the public sample data with global coordinate shift and small stochastic perturbation; private shift and perturbation parameters are not released. PLY voxel meshes are intentionally not checked in because they are hundreds of MB and can be regenerated from the compressed XYZ outputs.",
+  "device": "cuda",
+  "seed": 42,
+  "realizations_done": 21,
+  "min_realizations": 20,
+  "max_realizations": 30,
+  "output_files": [
+    {
+      "file": "mean_median_std_layer1.xyz.gz",
+      "source_file": "mean_median_std_layer1.xyz",
+      "raw_bytes": 9477103,
+      "gzip_bytes": 2721515
+    },
+    {
+      "file": "mean_median_std_layer2.xyz.gz",
+      "source_file": "mean_median_std_layer2.xyz",
+      "raw_bytes": 7386886,
+      "gzip_bytes": 2147662
+    },
+    {
+      "file": "mean_median_std_layer3.xyz.gz",
+      "source_file": "mean_median_std_layer3.xyz",
+      "raw_bytes": 10140314,
+      "gzip_bytes": 3017651
+    },
+    {
+      "file": "mean_median_std_layer4.xyz.gz",
+      "source_file": "mean_median_std_layer4.xyz",
+      "raw_bytes": 7533744,
+      "gzip_bytes": 2207811
+    },
+    {
+      "file": "mean_median_std_layer5.xyz.gz",
+      "source_file": "mean_median_std_layer5.xyz",
+      "raw_bytes": 7842354,
+      "gzip_bytes": 2313092
+    },
+    {
+      "file": "mean_median_std_combined.xyz.gz",
+      "source_file": "mean_median_std_combined.xyz",
+      "raw_bytes": 42380233,
+      "gzip_bytes": 12406267
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "source_vae_validation": "C:\\Users\\barta\\Desktop\\rework\\geovae-sgs-main\\outputs\\reviewer_validation_kc_final\\validation",
+  "correction_mode": "local-neighbor-blend",
+  "correction_weight": 0.9,
+  "correction_neighbors": 32,
+  "correction_xy_scale": 30.0,
+  "correction_z_scale": 0.25,
+  "correction_std_scale": 1.0,
+  "method_label": "GeoVAE-GP-KC",
+  "note": "Train-only layerwise local neighbor correction applied to the saved 10-round GeoVAE-GP ensemble outputs."
+}

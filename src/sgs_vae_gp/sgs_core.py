@@ -86,6 +86,16 @@ def write_xyz_dual(path, rows, names=("ln_qc_mean", "ln_qc_std")):
             f.write(f"{x:.3f} {y:.3f} {z:.3f} {m:.6f} {s:.6f}\n")
 
 
+def write_xyz_summary(path, rows, names=("ln_qc_mean", "ln_qc_median", "ln_qc_std")):
+    path = _resolve_path(path)
+    ensure_dir(os.path.dirname(path))
+    a, b, c = names
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"# X Y Z {a} {b} {c}\n")
+        for x, y, z, m, med, s in rows:
+            f.write(f"{x:.3f} {y:.3f} {z:.3f} {m:.6f} {med:.6f} {s:.6f}\n")
+
+
 def _color_from_scalar(v, vmin, vmax):
     if vmax <= vmin:
         return 128, 128, 128
@@ -488,8 +498,24 @@ def load_all_cpts(data_root, meta):
             if DEBUG:
                 print(f"[WARN] {f}: ln_qc all NaN; skip.")
             continue
+        if "fs" in df.columns:
+            df["fs"] = pd.to_numeric(df["fs"], errors="coerce")
+        if "qc" in df.columns:
+            df["qc"] = pd.to_numeric(df["qc"], errors="coerce")
+        if "u" in df.columns:
+            df["u"] = pd.to_numeric(df["u"], errors="coerce")
+        if "Rf" in df.columns:
+            df["Rf"] = pd.to_numeric(df["Rf"], errors="coerce")
+        if "Ic" in df.columns:
+            df["Ic"] = pd.to_numeric(df["Ic"], errors="coerce")
+        if "ID" in df.columns:
+            df["ID"] = pd.to_numeric(df["ID"], errors="coerce")
         df.sort_values("z", ascending=False, inplace=True)
-        cpt_map[chosen] = df[["z", "ln_qc"]].reset_index(drop=True)
+        keep_cols = ["z", "ln_qc"]
+        for extra in ("qc", "fs", "u", "Rf", "Ic", "ID"):
+            if extra in df.columns:
+                keep_cols.append(extra)
+        cpt_map[chosen] = df[keep_cols].reset_index(drop=True)
     if DEBUG:
         print(f"[INFO] Loaded CPT/SCPT files: {len(cpt_map)} matched to meta.")
     return cpt_map
@@ -591,7 +617,7 @@ def build_layer_datasets(meta, interfaces, num_layers, cpt_map, n_points):
         if DEBUG:
             mu = float(np.mean(Xns))
             sd = float(np.std(Xns))
-            print(f"[LAYER {l}] CPTs={Xraw.shape[0]}  NS mean≈{mu:.3f} std≈{sd:.3f}")
+            print(f"[LAYER {l}] CPTs={Xraw.shape[0]}  NS mean~{mu:.3f} std~{sd:.3f}")
     return layer_profiles_ns, layer_profiles_raw, layer_coords, layer_ns, layer_cpt_ids
 
 
@@ -821,7 +847,7 @@ def pick_spatial_model_for_layer(XY, Z, verbose=True):
     Z = np.asarray(Z, float)
     if XY.shape[0] < 3:
         if verbose:
-            print("[SPAT] too few points -> fallback RBF, angle=0°")
+            print("[SPAT] too few points -> fallback RBF, angle=0 deg")
         return 0.0, "rbf", _make_kernel("rbf", GP_NOISE_LEVEL)
 
     # principal directions (stable) as seeds
@@ -858,7 +884,7 @@ def pick_spatial_model_for_layer(XY, Z, verbose=True):
                 best_kernel = _make_kernel(kname, GP_NOISE_LEVEL)
 
     if verbose:
-        print(f"[SPAT] Angles tried: {len(angle_candidates)} | Best angle={best_angle:.1f}°, kernel={best_kname} | CV-NLL={best_score:.4f}")
+        print(f"[SPAT] Angles tried: {len(angle_candidates)} | Best angle={best_angle:.1f} deg, kernel={best_kname} | CV-NLL={best_score:.4f}")
 
     return best_angle, best_kname, best_kernel
 
@@ -894,7 +920,7 @@ def fit_gp_models(layer_latents, n_restarts):
         if isinstance(k, RBF):
             return {"type": "RBF", "length_scale": np.asarray(k.length_scale, float).tolist()}
         if isinstance(k, Matern):
-            return {"type": f"Matern(ν={k.nu})", "length_scale": np.asarray(k.length_scale, float).tolist()}
+            return {"type": f"Matern(nu={k.nu})", "length_scale": np.asarray(k.length_scale, float).tolist()}
         if isinstance(k, ConstantKernel):
             return {"type": "Constant", "value": float(k.constant_value)}
         if isinstance(k, WhiteKernel):
@@ -966,7 +992,7 @@ def fit_gp_models(layer_latents, n_restarts):
         }
 
         if DEBUG and gps:
-            print(f"[LAYER {l}] GP fitted: dims={len(gps)}  angle={angle_deg:.1f}°  kernel={krepr}")
+            print(f"[LAYER {l}] GP fitted: dims={len(gps)}  angle={angle_deg:.1f} deg  kernel={krepr}")
     return gp_models
 
 
@@ -1367,7 +1393,7 @@ def build_residual_variance_map_and_alpha(mu_aligned, std_l, coords_valid,
       * If mu_base_for_cv is None or there are too few CPTs, this falls back to the
         in-sample estimator (still clamps alpha >= 1.0).
     """
-    # If nothing to calibrate…
+    # If nothing to calibrate...
     if mu_aligned.size == 0 or std_l.size == 0:
         return 1.0, np.zeros((coords_valid.shape[0],), dtype=np.float32)
 
@@ -1491,7 +1517,7 @@ def build_residual_variance_map_and_alpha(mu_aligned, std_l, coords_valid,
         alpha = float(np.sqrt(num / den))
         alpha = float(np.clip(alpha, 1.0, 3.0))  # <-- clamp min=1.0
 
-    # OOF s² map
+    # OOF s2 map
     if len(oof_xy) < 2 or not ADD_RESIDUAL_VAR_MAP:
         return alpha, np.zeros((coords_valid.shape[0],), dtype=np.float32)
 
@@ -1527,8 +1553,15 @@ def _coord_index_map(coords_array):
     return {(round(float(x), 6), round(float(y), 6)): i for i, (x, y) in enumerate(coords_array)}
 
 
-def _predict_mu_std_ln_qc_at_xyz(x, y, z, layer_valid_idx, X_query, top_surf, bot_surf,
-                                 adjusted_mean_prof, profile_rel):
+def _unpack_summary_profiles(summary):
+    if len(summary) == 3:
+        return summary
+    mean_l, std_l = summary
+    return mean_l, mean_l, std_l
+
+
+def _predict_summary_ln_qc_at_xyz(x, y, z, layer_valid_idx, X_query, top_surf, bot_surf,
+                                  adjusted_mean_prof, profile_rel):
     """
     Returns (mu, std) for the (x,y,z) point using adjusted mean/std profiles.
     Iterates over actually-available layers (dict keys) to avoid key/count mismatch.
@@ -1550,11 +1583,21 @@ def _predict_mu_std_ln_qc_at_xyz(x, y, z, layer_valid_idx, X_query, top_surf, bo
             continue
         if (z <= zt + 1e-9) and (z >= zb - 1e-9):
             rel = (zt - z) / max(1e-12, (zt - zb))
-            mu_l, std_l = adjusted_mean_prof[l]
+            mu_l, median_l, std_l = _unpack_summary_profiles(adjusted_mean_prof[l])
             mu = float(np.interp(rel, profile_rel, mu_l[row]))
+            median = float(np.interp(rel, profile_rel, median_l[row]))
             std = float(np.interp(rel, profile_rel, std_l[row]))
-            return mu, max(std, 1e-9)
-    return np.nan, np.nan
+            return mu, median, max(std, 1e-9)
+    return np.nan, np.nan, np.nan
+
+
+def _predict_mu_std_ln_qc_at_xyz(x, y, z, layer_valid_idx, X_query, top_surf, bot_surf,
+                                 adjusted_mean_prof, profile_rel):
+    mu, _, std = _predict_summary_ln_qc_at_xyz(
+        x, y, z, layer_valid_idx, X_query, top_surf, bot_surf,
+        adjusted_mean_prof, profile_rel
+    )
+    return mu, std
 
 
 def _validation_metrics(pairs, bands, stds=None):
@@ -1594,8 +1637,24 @@ def _write_validation_report(run_dir, round_id, holdout_ids, metrics_all, per_cp
         for k, v in metrics_all.items():
             f.write(f"{k}: {v:.6f}" if isinstance(v, (float, np.floating)) else f"{k}: {v}")
             f.write("\n")
-    df = pd.DataFrame(per_cpt_rows,
-                      columns=["cpt_id", "x", "y", "z", "ln_qc_obs", "ln_qc_pred", "pred_std", "abs_err"])
+    if per_cpt_rows and isinstance(per_cpt_rows[0], dict):
+        df = pd.DataFrame(per_cpt_rows)
+        df.to_csv(os.path.join(run_dir, f"pairs_round_{round_id:02d}.csv"), index=False)
+        return
+    if per_cpt_rows and len(per_cpt_rows[0]) == 13:
+        cols = [
+            "cpt_id", "x", "y", "z", "layer_id", "Ic", "sbt_class",
+            "ln_qc_obs", "ln_qc_pred", "ln_qc_pred_median", "pred_std",
+            "abs_err", "abs_err_median"
+        ]
+    elif per_cpt_rows and len(per_cpt_rows[0]) == 11:
+        cols = [
+            "cpt_id", "x", "y", "z", "layer_id", "Ic", "sbt_class",
+            "ln_qc_obs", "ln_qc_pred", "pred_std", "abs_err"
+        ]
+    else:
+        cols = ["cpt_id", "x", "y", "z", "ln_qc_obs", "ln_qc_pred", "pred_std", "abs_err"]
+    df = pd.DataFrame(per_cpt_rows, columns=cols)
     df.to_csv(os.path.join(run_dir, f"pairs_round_{round_id:02d}.csv"), index=False)
 
 
@@ -1604,7 +1663,8 @@ def _write_validation_report(run_dir, round_id, holdout_ids, metrics_all, per_cp
 # =============================================================================
 def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_dir,
                              hull_poly_for_inner, inner_margin,
-                             extra_eval_xy=None, jitter_surfaces=False, jitter_seed=None):
+                             extra_eval_xy=None, jitter_surfaces=False, jitter_seed=None,
+                             query_xy_override=None, write_outputs=True):
     # local import for timestamp without touching top-level imports
     from datetime import datetime
 
@@ -1633,7 +1693,13 @@ def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_di
     gp_models = fit_gp_models(layer_latents, GP_N_RESTARTS)
 
     # ---------- QUERY GRID ----------
-    X_query, grid_info = build_query_grid(meta_in, HULL_MODE)
+    if query_xy_override is not None:
+        X_query = np.asarray(query_xy_override, float).reshape(-1, 2)
+        X_query = X_query[np.all(np.isfinite(X_query), axis=1)]
+        X_query = np.unique(np.round(X_query, 6), axis=0)
+        grid_info = {"mode": "query_xy_override", "nx": 0, "ny": 0, "count": int(X_query.shape[0])}
+    else:
+        X_query, grid_info = build_query_grid(meta_in, HULL_MODE)
 
     # Append explicitly requested evaluation XY points without dropping them.
     if extra_eval_xy is not None and len(extra_eval_xy) > 0:
@@ -1679,11 +1745,13 @@ def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_di
     # Online mean/variance accumulators in ln(qc) space
     mean_prof = {}
     M2_prof = {}
+    samples_prof = {}
     for l in range(1, num_layers + 1):
         m = len(layer_valid_idx[l])
         if m > 0:
             mean_prof[l] = np.zeros((m, LAYER_PROFILE_POINTS), np.float64)
             M2_prof[l] = np.zeros((m, LAYER_PROFILE_POINTS), np.float64)
+            samples_prof[l] = []
 
     realizations_done = 0
     stable_iters = 0
@@ -1700,6 +1768,7 @@ def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_di
             Z = sample_latent_map(l, gp_models, coords, LATENT_DIM)
             dec_ns = decode_profiles(vae_models[l], Z)
             dec_ln = layer_ns[l].inverse(dec_ns)  # back to ln(qc)
+            samples_prof[l].append(dec_ln.astype(np.float32, copy=False))
             if sim == 1:
                 mean_prof[l][:] = dec_ln
             else:
@@ -1743,8 +1812,13 @@ def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_di
                 print("Auto-stop: variability stabilized.")
                 break
 
-    # ---------- Residual alignment + σ-calibration + heteroscedastic s² map ----------
-    print("Adjusting ensemble mean (robust residual kriging) + calibrating σ + heteroscedastic map...")
+    median_prof = {}
+    for l, samples in samples_prof.items():
+        if samples:
+            median_prof[l] = np.median(np.stack(samples, axis=0), axis=0).astype(np.float64)
+
+    # ---------- Residual alignment + std calibration + heteroscedastic s2 map ----------
+    print("Adjusting ensemble mean (robust residual kriging) + calibrating std + heteroscedastic map...")
     adjusted_mean_prof = {}
     calib_info = {}   # NEW: stash per-layer alpha & s2 stats for manifest
 
@@ -1754,6 +1828,8 @@ def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_di
 
         std_l = np.sqrt(M2_prof[l] / max(1, realizations_done - 1)) if realizations_done > 1 else np.zeros_like(mean_prof[l])
         mu_l = mean_prof[l].copy()
+        median_l = median_prof.get(l, mean_prof[l]).copy()
+        mu_before_align = mu_l.copy()
 
         coords_valid = X_query[layer_valid_idx[l]]
         coord_to_row = {(round(float(x), 6), round(float(y), 6)): r for r, (x, y) in enumerate(coords_valid)}
@@ -1766,8 +1842,9 @@ def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_di
                                                  profile_rel,
                                                  gp_noise=1e-6,
                                                  depth_samples=min(LAYER_PROFILE_POINTS, max(8, ALIGN_DEPTH_SAMPLES)))
+        median_l = median_l + (mu_l - mu_before_align)
 
-        # 2) per-layer alpha + XY s² map (before hard conditioning)
+        # 2) per-layer alpha + XY s2 map (before hard conditioning)
         alpha, s2_map = 1.0, np.zeros((coords_valid.shape[0],), dtype=np.float32)
         if CALIBRATE_STD_ALPHA or ADD_RESIDUAL_VAR_MAP:
             alpha, s2_map = build_residual_variance_map_and_alpha(
@@ -1786,9 +1863,10 @@ def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_di
                 row = coord_to_row.get(key, None)
                 if row is not None:
                     mu_l[row, :] = prof_raw
+                    median_l[row, :] = prof_raw
                     std_adj[row, :] = 0.0
 
-        adjusted_mean_prof[l] = (mu_l, std_adj)
+        adjusted_mean_prof[l] = (mu_l, median_l, std_adj)
 
         # calibration stats for manifest
         calib_info[l] = {
@@ -1799,55 +1877,72 @@ def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_di
         }
 
         if DEBUG:
-            print(f"[LAYER {l}] σ-calibration alpha={alpha:.3f} | s2_map stats: "
+            print(f"[LAYER {l}] std-calibration alpha={alpha:.3f} | s2_map stats: "
                   f"min={calib_info[l]['s2_min']:.4g}, median={calib_info[l]['s2_median']:.4g}, max={calib_info[l]['s2_max']:.4g}")
 
-    # ---------- Write outputs (per-layer + combined) ----------
-    print("Writing output .xyz and .ply files...")
     combined_rows = []
-    for l in range(1, num_layers + 1):
-        if l not in adjusted_mean_prof:
-            continue
-        idx = layer_valid_idx[l]
-        if len(idx) == 0:
-            continue
-        coords = X_query[idx]
-        top = top_surf[l][idx]
-        bot = bot_surf[l][idx]
-        mean_l, std_l = adjusted_mean_prof[l]
-
-        layer_rows = []
-        for i in range(coords.shape[0]):
-            zt, zb = top[i], bot[i]
-            thick = zt - zb
-            if not (np.isfinite(zt) and np.isfinite(zb) and thick > 0):
+    combined_summary_rows = []
+    comb_dual_xyz = None
+    comb_summary_xyz = None
+    if write_outputs:
+        # ---------- Write outputs (per-layer + combined) ----------
+        print("Writing output .xyz and .ply files...")
+        for l in range(1, num_layers + 1):
+            if l not in adjusted_mean_prof:
                 continue
-            nsteps = max(1, int(math.ceil(thick / VOXEL_DZ)))
-            z_line = np.linspace(zt, zb, nsteps)
-            rel = (zt - z_line) / (thick + 1e-12)
+            idx = layer_valid_idx[l]
+            if len(idx) == 0:
+                continue
+            coords = X_query[idx]
+            top = top_surf[l][idx]
+            bot = bot_surf[l][idx]
+            mean_l, median_l, std_l = _unpack_summary_profiles(adjusted_mean_prof[l])
 
-            vals_m = np.interp(rel, profile_rel, mean_l[i])
-            vals_s = np.interp(rel, profile_rel, std_l[i])
+            layer_rows = []
+            layer_summary_rows = []
+            for i in range(coords.shape[0]):
+                zt, zb = top[i], bot[i]
+                thick = zt - zb
+                if not (np.isfinite(zt) and np.isfinite(zb) and thick > 0):
+                    continue
+                nsteps = max(1, int(math.ceil(thick / VOXEL_DZ)))
+                z_line = np.linspace(zt, zb, nsteps)
+                rel = (zt - z_line) / (thick + 1e-12)
 
-            x, y = coords[i, 0], coords[i, 1]
-            layer_rows += [(x, y, float(z), float(mv), float(sv)) for z, mv, sv in zip(z_line, vals_m, vals_s)]
+                vals_m = np.interp(rel, profile_rel, mean_l[i])
+                vals_med = np.interp(rel, profile_rel, median_l[i])
+                vals_s = np.interp(rel, profile_rel, std_l[i])
 
-        layer_dual_xyz = os.path.join(out_dir, f"mean_std_layer{l}.xyz")
-        write_xyz_dual(layer_dual_xyz, layer_rows, names=("ln_qc_mean", "ln_qc_std"))
+                x, y = coords[i, 0], coords[i, 1]
+                layer_rows += [(x, y, float(z), float(mv), float(sv)) for z, mv, sv in zip(z_line, vals_m, vals_s)]
+                layer_summary_rows += [
+                    (x, y, float(z), float(mv), float(medv), float(sv))
+                    for z, mv, medv, sv in zip(z_line, vals_m, vals_med, vals_s)
+                ]
+
+            layer_dual_xyz = os.path.join(out_dir, f"mean_std_layer{l}.xyz")
+            write_xyz_dual(layer_dual_xyz, layer_rows, names=("ln_qc_mean", "ln_qc_std"))
+            layer_summary_xyz = os.path.join(out_dir, f"mean_median_std_layer{l}.xyz")
+            write_xyz_summary(layer_summary_xyz, layer_summary_rows)
+            if PLY_VOXEL_MESH:
+                layer_dual_mesh = os.path.join(out_dir, f"mean_std_layer{l}_voxels.ply")
+                write_ply_voxel_mesh_dual(layer_dual_mesh, layer_rows, VOXEL_DX, VOXEL_DY, VOXEL_DZ,
+                                          names=("ln_qc_mean", "ln_qc_std"), color_by=PLY_COLOR_BY)
+            print(f"Layer {l}: written XYZ and voxel PLY.")
+            combined_rows.extend(layer_rows)
+            combined_summary_rows.extend(layer_summary_rows)
+
+        comb_dual_xyz = os.path.join(out_dir, "mean_std_combined.xyz")
+        write_xyz_dual(comb_dual_xyz, combined_rows, names=("ln_qc_mean", "ln_qc_std"))
+        comb_summary_xyz = os.path.join(out_dir, "mean_median_std_combined.xyz")
+        write_xyz_summary(comb_summary_xyz, combined_summary_rows)
         if PLY_VOXEL_MESH:
-            layer_dual_mesh = os.path.join(out_dir, f"mean_std_layer{l}_voxels.ply")
-            write_ply_voxel_mesh_dual(layer_dual_mesh, layer_rows, VOXEL_DX, VOXEL_DY, VOXEL_DZ,
+            comb_dual_mesh = os.path.join(out_dir, "mean_std_combined_voxels.ply")
+            write_ply_voxel_mesh_dual(comb_dual_mesh, combined_rows, VOXEL_DX, VOXEL_DY, VOXEL_DZ,
                                       names=("ln_qc_mean", "ln_qc_std"), color_by=PLY_COLOR_BY)
-        print(f"Layer {l}: written XYZ and voxel PLY.")
-        combined_rows.extend(layer_rows)
-
-    comb_dual_xyz = os.path.join(out_dir, "mean_std_combined.xyz")
-    write_xyz_dual(comb_dual_xyz, combined_rows, names=("ln_qc_mean", "ln_qc_std"))
-    if PLY_VOXEL_MESH:
-        comb_dual_mesh = os.path.join(out_dir, "mean_std_combined_voxels.ply")
-        write_ply_voxel_mesh_dual(comb_dual_mesh, combined_rows, VOXEL_DX, VOXEL_DY, VOXEL_DZ,
-                                  names=("ln_qc_mean", "ln_qc_std"), color_by=PLY_COLOR_BY)
-    print("✓ Combined outputs saved.")
+        print("Combined outputs saved.")
+    else:
+        print("Skipping grid export for prediction-only validation run.")
 
     # ---------- Manifest (reproducibility) ----------
     # Gather per-layer GP meta
@@ -1904,7 +1999,8 @@ def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_di
             "max_realizations": int(MAX_REALIZATIONS)
         },
         "outputs": {
-            "combined_xyz": _resolve_path(comb_dual_xyz),
+            "combined_xyz": _resolve_path(comb_dual_xyz) if comb_dual_xyz else None,
+            "combined_summary_xyz": _resolve_path(comb_summary_xyz) if comb_summary_xyz else None,
             "dir": _resolve_path(out_dir)
         }
     }
@@ -1919,7 +2015,8 @@ def run_pipeline_and_outputs(meta_in, interfaces, num_layers, cpt_map_in, out_di
         "adjusted_mean_prof": adjusted_mean_prof,
         "profile_rel": profile_rel,
         "realizations_done": realizations_done,
-        "combined_xyz_path": _resolve_path(comb_dual_xyz)
+        "combined_xyz_path": _resolve_path(comb_dual_xyz) if comb_dual_xyz else None,
+        "combined_summary_xyz_path": _resolve_path(comb_summary_xyz) if comb_summary_xyz else None
     }
     return result
 

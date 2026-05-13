@@ -1,0 +1,22 @@
+{
+  "MAE_mean": 0.5490506111103799,
+  "MAE_std": 0.04964151509499498,
+  "RMSE_mean": 1.2792320036469118,
+  "RMSE_std": 0.15910479139301217,
+  "Bias_mean": 0.08620129641430224,
+  "Bias_std": 0.08332865185990623,
+  "Coverage_\u00b11.0\u03c3_mean": 0.6227172779543424,
+  "Coverage_\u00b11.0\u03c3_std": 0.02301721601252617,
+  "Coverage_\u00b12.0\u03c3_mean": 0.8815130232853526,
+  "Coverage_\u00b12.0\u03c3_std": 0.039730579191456235,
+  "N_ci95_halfwidth": 5.806953685979518,
+  "MAE_ci95_halfwidth": 0.0561746625220294,
+  "RMSE_ci95_halfwidth": 0.18004402051462506,
+  "Bias_ci95_halfwidth": 0.09429524638174994,
+  "Share_|err|<=0.05_ci95_halfwidth": 0.010117044733015003,
+  "Share_|err|<=0.1_ci95_halfwidth": 0.01154566242341992,
+  "Share_|err|<=0.2_ci95_halfwidth": 0.021190467791629895,
+  "Share_|err|<=0.3_ci95_halfwidth": 0.02559871929086554,
+  "Coverage_\u00b11.0\u03c3_ci95_halfwidth": 0.026046431887222388,
+  "Coverage_\u00b12.0\u03c3_ci95_halfwidth": 0.044959382758844126
+}
