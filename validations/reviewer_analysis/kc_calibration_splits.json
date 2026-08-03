@@ -1,0 +1,56 @@
+{
+  "selection_rule": "Six K-means representatives selected from standardized plan-view coordinates only; outer-evaluation CPT IDs were excluded before selection.",
+  "seed": 2026,
+  "candidate_count": 40,
+  "selected_ids": [
+    "25_CPT",
+    "42_CPT",
+    "46_CPT",
+    "4_CPT",
+    "55_CPT",
+    "9_CPT"
+  ],
+  "splits": [
+    [
+      "42_CPT",
+      "46_CPT"
+    ],
+    [
+      "25_CPT",
+      "55_CPT"
+    ],
+    [
+      "4_CPT",
+      "9_CPT"
+    ]
+  ],
+  "outer_holdout_ids_excluded": [
+    "12_CPT",
+    "13_CPT",
+    "14_CPT",
+    "16_CPT",
+    "18_CPT",
+    "1_SCPT",
+    "26_CPT",
+    "27_CPT",
+    "2_CPT",
+    "2_SCPT",
+    "30_CPT",
+    "32_CPT",
+    "35_CPT",
+    "37_CPT",
+    "47_CPT",
+    "50_CPT",
+    "56_CPT",
+    "57_CPT",
+    "7_CPT"
+  ],
+  "training_exclusion": "All outer-evaluation holdout CPTs were removed from the development-model training pool.",
+  "model_hyperparameters": {
+    "profile_points": 174,
+    "latent_dim": 9,
+    "hidden": 293,
+    "kl_weight": 0.062352834818264306,
+    "gp_noise_level": 0.0004413460154094174
+  }
+}

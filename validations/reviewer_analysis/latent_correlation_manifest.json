@@ -1,0 +1,11 @@
+{
+  "diagnostic": "Within-layer Pearson correlation of deterministic VAE encoder means across CPT locations",
+  "seed": 2026,
+  "device": "cuda",
+  "profile_points": 174,
+  "latent_dim": 9,
+  "hidden": 293,
+  "kl_weight": 0.062352834818264306,
+  "epochs_max": 300,
+  "note": "This diagnostic quantifies the dependence ignored by the current independent-latent-GP approximation; it is not a joint-GP benchmark."
+}

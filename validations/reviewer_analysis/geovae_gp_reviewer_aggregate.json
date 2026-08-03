@@ -1,35 +1,37 @@
 {
-  "N_mean": 388.6,
-  "N_std": 17.976527906009977,
-  "N_ci95_halfwidth": 11.141967430495486,
-  "MAE_mean": 0.4775079868162605,
-  "MAE_std": 0.08695718488087864,
-  "MAE_ci95_halfwidth": 0.05389662157542707,
-  "RMSE_mean": 0.6092081481379898,
-  "RMSE_std": 0.11880519795875505,
-  "RMSE_ci95_halfwidth": 0.07363622458970319,
-  "Bias_mean": 0.005570021087806618,
-  "Bias_std": 0.11064204309291574,
-  "Bias_ci95_halfwidth": 0.06857664878503045,
-  "Coverage_pm1sigma_mean": 0.6797902545329377,
-  "Coverage_pm1sigma_std": 0.06860003120593024,
-  "Coverage_pm1sigma_ci95_halfwidth": 0.04251873984919591,
-  "Coverage_pm2sigma_mean": 0.9618146405992762,
-  "Coverage_pm2sigma_std": 0.02596854708527505,
-  "Coverage_pm2sigma_ci95_halfwidth": 0.01609547223770001,
-  "MAE_median_mean": 0.47746589709680276,
-  "MAE_median_std": 0.08696427951643716,
-  "MAE_median_ci95_halfwidth": 0.053901018876103685,
-  "RMSE_median_mean": 0.6091991128359703,
-  "RMSE_median_std": 0.1188285166492601,
-  "RMSE_median_ci95_halfwidth": 0.0736506776638167,
-  "Bias_median_mean": 0.005497754743436672,
-  "Bias_median_std": 0.11047657671167754,
-  "Bias_median_ci95_halfwidth": 0.06847409165941436,
-  "Coverage_median_pm1sigma_mean": 0.6790859046143595,
-  "Coverage_median_pm1sigma_std": 0.06816574384681852,
-  "Coverage_median_pm1sigma_ci95_halfwidth": 0.04224956575528865,
-  "Coverage_median_pm2sigma_mean": 0.9615640140328603,
-  "Coverage_median_pm2sigma_std": 0.02613502183821568,
-  "Coverage_median_pm2sigma_ci95_halfwidth": 0.016198654358572425
+  "num_rounds": 10,
+  "total_points": 3886,
+  "MAE": {
+    "mean": 0.4901656661964978,
+    "std": 0.08236385713923948
+  },
+  "RMSE": {
+    "mean": 0.622474653291037,
+    "std": 0.11475343939418134
+  },
+  "Bias": {
+    "mean": 0.007433243157367238,
+    "std": 0.10549046524947316
+  },
+  "Coverage_pm1sigma": {
+    "mean": 0.7361239372887449,
+    "std": 0.07203024096857512
+  },
+  "Coverage_pm2sigma": {
+    "mean": 0.9691569022566467,
+    "std": 0.024958410974626345
+  },
+  "point_pooled": {
+    "N": 3886,
+    "MAE": 0.48899781836873973,
+    "RMSE": 0.6304096493318094,
+    "Bias": 0.0068577536655146055,
+    "Coverage_pm1sigma": 0.7367472979927946,
+    "Coverage_pm2sigma": 0.9693772516726711,
+    "MAE_median": 0.4889041183753288,
+    "RMSE_median": 0.630810100884771,
+    "Bias_median": 0.006694689443416442,
+    "Coverage_median_pm1sigma": 0.7388059701492538,
+    "Coverage_median_pm2sigma": 0.9691199176531138
+  }
 }

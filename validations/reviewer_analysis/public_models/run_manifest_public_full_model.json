@@ -240,8 +240,8 @@
     "max_realizations": 30
   },
   "outputs": {
-    "combined_xyz": "C:\\Users\\barta\\Desktop\\rework\\geovae-sgs-main\\outputs\\public_full_model_median\\full_run\\mean_std_combined.xyz",
-    "combined_summary_xyz": "C:\\Users\\barta\\Desktop\\rework\\geovae-sgs-main\\outputs\\public_full_model_median\\full_run\\mean_median_std_combined.xyz",
-    "dir": "C:\\Users\\barta\\Desktop\\rework\\geovae-sgs-main\\outputs\\public_full_model_median\\full_run"
+    "combined_xyz": "outputs/public_full_model_median/full_run/mean_std_combined.xyz",
+    "combined_summary_xyz": "outputs/public_full_model_median/full_run/mean_median_std_combined.xyz",
+    "dir": "outputs/public_full_model_median/full_run"
   }
 }
