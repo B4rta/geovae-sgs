@@ -634,28 +634,33 @@ def _plot_profile_examples(pairs: pd.DataFrame, fig_dir: Path, max_profiles: int
     if not groups:
         return
     groups = groups[:max_profiles]
-    fig, axes = plt.subplots(1, len(groups), figsize=(4.0 * len(groups), 5.6), dpi=180, sharey=False)
-    if len(groups) == 1:
-        axes = [axes]
-    for ax, ((round_id, cpt_id), grp) in zip(axes, groups):
+    ncols = min(2, len(groups))
+    nrows = int(np.ceil(len(groups) / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(8.0, 4.1 * nrows), dpi=240, sharey=False, squeeze=False)
+    axes_flat = axes.ravel()
+    for ax, ((round_id, cpt_id), grp) in zip(axes_flat, groups):
         grp = grp.sort_values("z")
         obs = grp["ln_qc_obs"].to_numpy(float)
         pred = grp["ln_qc_pred"].to_numpy(float)
         median = grp["ln_qc_pred_median"].to_numpy(float) if "ln_qc_pred_median" in grp else None
         std = grp["pred_std"].to_numpy(float)
         z = grp["z"].to_numpy(float)
-        ax.plot(obs, z, color="black", lw=1.2, label="Observed")
-        ax.plot(pred, z, color="#1f77b4", lw=1.3, label="Predicted mean")
+        ax.plot(obs, z, color="black", lw=1.6, label="Observed")
+        ax.plot(pred, z, color="#1f77b4", lw=1.7, label="Predicted mean")
         if median is not None:
-            ax.plot(median, z, color="#ff7f0e", lw=1.1, ls="--", label="Predicted median")
-        ax.fill_betweenx(z, pred - std, pred + std, color="#1f77b4", alpha=0.18, label="+/-1 std")
-        ax.set_title(f"{cpt_id} (round {round_id})")
-        ax.set_xlabel("ln(qc)")
-        ax.set_ylabel("Elevation z")
+            ax.plot(median, z, color="#ff7f0e", lw=1.5, ls="--", label="Predicted median")
+        ax.fill_betweenx(z, pred - std, pred + std, color="#1f77b4", alpha=0.20, label="+/-1 std")
+        ax.set_title(f"{cpt_id} (round {round_id})", fontsize=12)
+        ax.set_xlabel("ln(qc)", fontsize=11)
+        ax.set_ylabel("Elevation z", fontsize=11)
+        ax.tick_params(labelsize=10)
         ax.grid(True, alpha=0.22)
-    axes[0].legend(frameon=False, loc="best")
-    fig.tight_layout()
-    fig.savefig(fig_dir / "heldout_profile_examples.png")
+    for ax in axes_flat[len(groups):]:
+        ax.axis("off")
+    handles, labels = axes_flat[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, loc="lower center", ncol=4, fontsize=10)
+    fig.tight_layout(rect=(0.0, 0.07, 1.0, 1.0))
+    fig.savefig(fig_dir / "heldout_profile_examples.png", bbox_inches="tight")
     plt.close(fig)
 
 

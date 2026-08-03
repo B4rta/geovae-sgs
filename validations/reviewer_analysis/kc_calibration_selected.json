@@ -1,0 +1,45 @@
+{
+  "selection_data": "Six coordinate-only development CPTs, disjoint from and excluded together with all reported outer-evaluation holdout CPTs during development-model fitting.",
+  "selection_objective": "Minimum pooled development MAE; RMSE and absolute deviation from nominal 68.27% one-sigma coverage were deterministic tie-breakers.",
+  "candidate_grid": {
+    "weights": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "neighbors": [
+      16,
+      32,
+      48
+    ],
+    "xy_scales_m": [
+      20.0,
+      30.0,
+      50.0
+    ],
+    "z_scales_m": [
+      0.15,
+      0.25,
+      0.5
+    ]
+  },
+  "selected": {
+    "correction_weight": 0.75,
+    "correction_neighbors": 32,
+    "correction_xy_scale": 50.0,
+    "correction_z_scale": 0.15,
+    "N": 1153,
+    "MAE": 0.44445118335800216,
+    "RMSE": 0.5567397566653205,
+    "Bias": 0.007802902987864514,
+    "Coverage_pm1sigma": 0.7718993928881179,
+    "Coverage_pm2sigma": 0.9757155247181266,
+    "MAE_median": 0.44347721782468175,
+    "RMSE_median": 0.5562200857242396,
+    "Bias_median": 0.0079747369744661,
+    "Coverage_median_pm1sigma": 0.7710320901994796,
+    "Coverage_median_pm2sigma": 0.9765828274067649
+  }
+}

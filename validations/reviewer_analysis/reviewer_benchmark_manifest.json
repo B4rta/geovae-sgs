@@ -1,3 +1,17 @@
 {
-  "reviewer_artifacts": "C:\\Users\\barta\\Desktop\\rework\\geovae-sgs-main\\validations\\reviewer_analysis_lnc_final"
+  "schema_version": 2,
+  "method": "GeoVAE-GP-KC",
+  "selection_manifest": "kc_calibration_selected.json",
+  "outer_split_metrics": "geovae_gp_reviewer_rounds.csv",
+  "outer_pair_predictions": "geovae_gp_kc_pairs.csv",
+  "common_support_comparison": "method_metrics_common_support.csv",
+  "variance_calibration": "variance_calibration_summary.json",
+  "architecture_search": "autotune_results.json",
+  "latent_dependence": "latent_correlation_manifest.json",
+  "generation_scripts": [
+    "scripts/run_kc_calibration.py",
+    "scripts/run_latent_dependence_diagnostic.py",
+    "scripts/refresh_no_layer_ablation.py"
+  ],
+  "note": "All paths are repository-relative; no private workstation path is required to interpret the checked-in artifacts."
 }

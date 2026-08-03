@@ -1,0 +1,15 @@
+{
+  "outer_rounds": 10,
+  "layers_per_round": 5,
+  "calibration_fits": 50,
+  "split": "Five-fold residual calibration within the training CPTs of each outer round; complete outer-holdout CPTs are excluded before fitting the VAE, latent GPs, alpha, and residual-variance map.",
+  "formula": "alpha = clip(sqrt(sum(e_i^2) / sum(sigma_i^2)), 1, 3); sigma_cal(x)^2 = (alpha * sigma_ensemble(x))^2 + s_residual_GP(x)^2",
+  "alpha_min": 3.0,
+  "alpha_mean": 3.0,
+  "alpha_max": 3.0,
+  "alpha_cap_fraction": 1.0,
+  "residual_variance_map_s2_minimum": 0.0009396543027833104,
+  "residual_variance_map_s2_median_of_layer_round_medians": 0.008552827406674624,
+  "residual_variance_map_s2_maximum": 0.06199226528406143,
+  "interpretation": "All 50 fits reached the alpha cap. The reported coverage therefore depends materially on post-hoc training-only calibration and should not be interpreted as intrinsic calibration of the raw VAE-GP ensemble."
+}
